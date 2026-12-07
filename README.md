@@ -1,61 +1,38 @@
-# Android Call Log Sync
+# Designwala Call Sync
 
-With this android app, you can sync your call log with a remote endpoint. 
+Rebranded and patched call-log sync app for Tech Cluster / DesignWala (Indore).
 
-# Build your own Remote Endpoint
+Derived from [MarkoBL/AndroidCallLogSync](https://github.com/MarkoBL/AndroidCallLogSync)
+(GPL-3.0). This fork keeps the original LICENSE and marks all changes below.
 
-Building your own remote endpoint for Call Log Sync is straight forward. The app sends the call log as a `POST` request to the url that you specify in the settings. This `POST` request contains the following headers:
+## Changes from upstream
 
-`Device-Name` 
-The name of the device
+1. **Branding** — app name `Designwala Call Sync`, Designwala navy/gold/blue
+   colours (`assets/brand/brand.json`), Designwala logo as launcher icon and
+   toolbar logo. Application id `com.designwala.callsync`.
+2. **SIM slot in payload** — each call log entry now includes `SIM`, the physical
+   SIM slot index (0 or 1), resolved from `subscription_id` through
+   `SubscriptionManager`. This lets the server keep logs from only one SIM.
+   Use `?sim=<slot>` on the endpoint URL to filter.
+3. **UI freeze fix** — the endpoint test no longer joins the network thread on
+   the UI thread, so a phone with a long call history does not freeze/close.
+   Background worker joins as before.
+4. Build fixes — removed dead `jcenter()`, Gradle/AGP unchanged.
 
-`Device-Token` 
-The device token
-
-`Device-Number` 
-The device number (optional)
-
-
-`Test-Run`
-Only sent, when testing a remote endpoint
-
-
-The payload is a JSON array with an object for every call log entry:
+## Endpoint
 
 ```
-[{
-	"ID": 1,
-	"NUMBER": "00495235",
-	"TYPE": 1,
-	"DATE": 1642421186000,
-	"DURATION": 10
-}, {
-	"ID": 2,
-	"NUMBER": "00415434",
-	"TYPE": 2,
-	"DATE": 1642821186000,
-	"DURATION": 22
-}]
+https://script.google.com/macros/s/<DEPLOYMENT_ID>/exec?sim=1
 ```
 
-`ID (int)` 
-The android internal id of this call log entry.
+`sim` is optional; omit it to receive both SIMs.
 
-`NUMBER (string)` 
-The called/answered phone number.
+## Privacy
 
-`TYPE (int)` 
-The internal type of the call (incoming, outgoing or missed). See https://developer.android.com/reference/android/provider/CallLog.Calls#TYPE for more information.
+The app only posts call logs to the endpoint configured in Settings. No other
+data is collected. The server stores aggregate-only data for the dashboard.
 
-`DATE (long)` 
-The date the call occured, in milliseconds since the epoch.
+## Build
 
-`DURATION (long)` 
-The duration of the call in seconds.
-
-
-# Privacy Policy
-
-- The app only sends the call log to the specified remote endpoint
-- The app does not collect any data at all
-- The app does not send any data to third party services
+GitHub Actions workflow `.github/workflows/build-apk.yml` builds a debug APK on
+push / manual dispatch. Download the artifact `designwala-call-sync-apk`.

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
+    <!-- Designwala / Tech Cluster identity colours (assets/brand/brand.json) -->
+    <color name="dw_navy">#FF0E1A2F</color>
+    <color name="dw_gold">#FFF5B942</color>
+    <color name="dw_blue">#FF4D9BFF</color>
+    <color name="dw_ink">#FF946B00</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
 </resources>

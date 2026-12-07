@@ -7,6 +7,9 @@ import android.database.Cursor;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.CallLog;
+import android.os.Build;
+import android.telephony.SubscriptionInfo;
+import android.telephony.SubscriptionManager;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -22,6 +25,8 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class Sync {
@@ -74,6 +79,24 @@ public class Sync {
             final int typeIndex = managedCursor.getColumnIndex(CallLog.Calls.TYPE);
             final int dateIndex = managedCursor.getColumnIndex(CallLog.Calls.DATE);
             final int durationIndex = managedCursor.getColumnIndex(CallLog.Calls.DURATION);
+            final int simIndex = managedCursor.getColumnIndex("subscription_id");
+
+            /* Map subscription id -> physical SIM slot (0 or 1). The server can
+               then keep logs from one SIM only via ?sim=<slot> in the URL. */
+            final Map<String, Integer> simSlot = new HashMap<>();
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                    SubscriptionManager sm = SubscriptionManager.from(context);
+                    List<SubscriptionInfo> infos = sm.getActiveSubscriptionInfoList();
+                    if (infos != null) {
+                        for (SubscriptionInfo info : infos) {
+                            simSlot.put(String.valueOf(info.getSubscriptionId()), info.getSimSlotIndex());
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                Log.e("SYNC", "SIM map: " + ex);
+            }
 
             final boolean test = config.additionalHeaders.containsKey("Test-Run");
 
@@ -116,6 +139,14 @@ public class Sync {
                     item.put("TYPE", type);
                     item.put("DATE", date);
                     item.put("DURATION", duration);
+
+                    int slot = -1;
+                    if (simIndex >= 0) {
+                        String sub = managedCursor.getString(simIndex);
+                        Integer mapped = simSlot.get(sub);
+                        if (mapped != null) slot = mapped;
+                    }
+                    item.put("SIM", slot);
 
                     json.put(item);
                 } catch (JSONException ex) {
@@ -196,7 +227,9 @@ public class Sync {
             });
 
             t.start();
-            t.join();
+            /* Do not block the UI thread while testing the endpoint: a phone
+               with a long history used to freeze and get killed by Android. */
+            if (!config.additionalHeaders.containsKey("Test-Run")) t.join();
         }
         catch (Exception ex)
         {

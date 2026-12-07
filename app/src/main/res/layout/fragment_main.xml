@@ -15,7 +15,7 @@
         android:textSize="24sp"
         android:textStyle="bold"
         android:text="@string/sync_active"
-        android:textColor="@color/purple_700"
+        android:textColor="@color/dw_gold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
